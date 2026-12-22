@@ -27,20 +27,16 @@ jobs:
         fetch-depth: 0
         persist-credentials: false
 
-    # go.mod is the single source of truth. We derive `1.26.x` from its go directive
-    # rather than passing go.mod to setup-go directly: go-version-file pins the exact
-    # patch, which is how this build sat on go1.26.0 and collected stdlib CVEs. The
-    # directive itself cannot float -- `go mod tidy` and dependabot `go get` always
-    # rewrite `go 1.26` back to `go 1.26.0` -- so only its major.minor is read here.
+    # Go version: the newest patch of go.mod's minor version that is at least 7 days old.
+    # See .github/scripts/resolve-go-version.sh.
     - name: Resolve Go version
       id: go-version
-      run: echo "spec=$(awk '/^go /{split($2,a,"."); print a[1]"."a[2]".x"; exit}' go.mod)" >> "$GITHUB_OUTPUT"
+      run: .github/scripts/resolve-go-version.sh >> "$GITHUB_OUTPUT"
 
     - name: Set up Go
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 #v7.1.0
       with:
-        go-version: ${{ steps.go-version.outputs.spec }}
-        check-latest: true
+        go-version: ${{ steps.go-version.outputs.version }}
         cache: false
 
     - name: Test
