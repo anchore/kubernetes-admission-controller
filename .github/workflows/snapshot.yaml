@@ -20,17 +20,16 @@ jobs:
         with:
           persist-credentials: false
 
-      # Match test.yml: derive 1.26.x from go.mod so setup-go picks the latest
-      # patch instead of pinning to whatever exact patch go.mod currently names.
+      # Go version: the newest patch of go.mod's minor version that is at least 7 days old.
+      # See .github/scripts/resolve-go-version.sh.
       - name: Resolve Go version
         id: go-version
-        run: echo "spec=$(awk '/^go /{split($2,a,"."); print a[1]"."a[2]".x"; exit}' go.mod)" >> "$GITHUB_OUTPUT"
+        run: .github/scripts/resolve-go-version.sh >> "$GITHUB_OUTPUT"
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 #v7.1.0
         with:
-          go-version: ${{ steps.go-version.outputs.spec }}
-          check-latest: true
+          go-version: ${{ steps.go-version.outputs.version }}
 
       - name: Install goreleaser
         run: make install-goreleaser
